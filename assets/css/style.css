@@ -1,0 +1,475 @@
+/* Custom styles for Internship Management System */
+/* Premium Corporate Theme - Professional & Clean */
+
+:root {
+    /* ----- Modern Professional Palette ----- */
+    /* Core Brand Colors */
+    --primary: #0f172a;
+    /* Navy Slate - Main branding */
+    --primary-light: #334155;
+    /* Lighter Navy for accents */
+    --secondary: #64748b;
+    /* Slate Gray for secondary text/borders */
+    --accent: #2563eb;
+    /* Royal Blue - Interactive elements/links */
+
+    /* Functional Colors */
+    --success: #059669;
+    /* Emerald Green - more sophisticated than standard green */
+    --warning: #d97706;
+    /* Amber */
+    --danger: #dc2626;
+    /* Red */
+    --info: #0891b2;
+    /* Cyan */
+
+    /* Backgrounds */
+    --bg-body: #f8fafc;
+    /* Very light cool gray */
+    --bg-surface: #ffffff;
+    /* Pure white surface */
+    --bg-sidebar: #0f172a;
+    /* Dark Sidebar */
+    --sidebar-text: #e2e8f0;
+    /* Light gray text for sidebar */
+    --sidebar-hover: #1e293b;
+    /* Slightly lighter navy for hover */
+
+    /* Text */
+    --text-main: #1e293b;
+    /* Almost black */
+    --text-muted: #64748b;
+    /* Slate */
+
+    /* Shadows - Premium diffused shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+    /* Layout */
+    --header-height: 70px;
+    --sidebar-width: 260px;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+}
+
+/* Bootstrap Overrides for Cohesion */
+:root {
+    --bs-primary: var(--primary);
+    --bs-primary-rgb: 15, 23, 42;
+    --bs-body-bg: var(--bg-body);
+    --bs-body-color: var(--text-main);
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    padding-top: var(--header-height);
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* ==========================================================================
+   NAVIGATION
+   ========================================================================== */
+
+/* Navbar - Clean White with subtle border/shadow */
+.navbar {
+    background-color: var(--bg-surface) !important;
+    height: var(--header-height);
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: var(--shadow-sm);
+    z-index: 1030;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+.navbar-brand {
+    color: var(--primary) !important;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+}
+
+.navbar-brand i {
+    color: var(--accent);
+    font-size: 1.4rem;
+}
+
+/* Navbar Links */
+.navbar-nav .nav-link {
+    color: var(--secondary) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: color 0.2s ease;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.show {
+    color: var(--accent) !important;
+}
+
+/* User Dropdown */
+.dropdown-menu {
+    border: 1px solid #f1f5f9;
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-md);
+    padding: 0.5rem;
+    margin-top: 10px;
+    animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-item {
+    color: var(--text-main);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+    background-color: #f1f5f9;
+    color: var(--accent);
+}
+
+.dropdown-item i {
+    color: var(--secondary);
+    margin-right: 0.5rem;
+}
+
+/* Badge */
+.navbar .badge {
+    background-color: var(--danger);
+    font-weight: 600;
+    border: 2px solid var(--bg-surface);
+    /* ring effect */
+}
+
+/* ==========================================================================
+   SIDEBAR
+   ========================================================================== */
+
+/* Modern Dark Sidebar */
+.sidebar {
+    position: fixed;
+    top: var(--header-height);
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    width: var(--sidebar-width);
+    padding: 2rem 1rem;
+    background-color: var(--bg-sidebar);
+    box-shadow: var(--shadow-md);
+    overflow-y: auto;
+    transition: transform 0.3s ease-in-out;
+}
+
+.sidebar h5 {
+    color: #94a3b8;
+    /* Muted slate for headers */
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    padding-left: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Navigation Links */
+.sidebar .nav-link {
+    color: var(--sidebar-text);
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: var(--sidebar-hover);
+    color: var(--bg-surface);
+    transform: translateX(4px);
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--accent);
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);
+    /* Glow for active item */
+}
+
+.sidebar .nav-link i {
+    margin-right: 1rem;
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+    opacity: 0.8;
+}
+
+.sidebar .nav-link.active i {
+    opacity: 1;
+}
+
+/* ==========================================================================
+   MAIN CONTENT
+   ========================================================================== */
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    /* Matches sidebar width */
+    padding: 2rem;
+    min-height: calc(100vh - var(--header-height));
+    width: auto;
+    /* Ensure it fills remaining space */
+}
+
+/* Large Display Optimization */
+@media (min-width: 1400px) {
+
+    .container,
+    .container-lg,
+    .container-md,
+    .container-sm,
+    .container-xl,
+    .container-xxl {
+        max-width: 95%;
+        /* Fluid on very large screens */
+        /* Wider container for large screens */
+    }
+}
+
+.d-flex.justify-content-between.flex-wrap.flex-md-nowrap.align-items-center {
+    /* Page Title Area */
+    margin-bottom: 2rem !important;
+}
+
+h1.h2 {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   DASHBOARD STATS (Beautified)
+   ========================================================================== */
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+    /* Horizontal layout */
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+/* Subtle gradient accent on top border */
+.stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    /* Left accent instead of top */
+    height: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--info));
+    opacity: 0.8;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: #cbd5e1;
+}
+
+.stat-card i {
+    font-size: 2.5rem;
+    margin-bottom: 0;
+    color: var(--accent);
+    background-color: #eff6ff;
+    padding: 15px;
+    border-radius: 50%;
+    /* Circle shape */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    order: 2;
+    /* Icon on right */
+}
+
+.stat-card-info {
+    display: flex;
+    flex-direction: column;
+    order: 1;
+    /* Text on left */
+}
+
+.stat-card h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.stat-card p {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   CARDS & TABLES
+   ========================================================================== */
+
+.card {
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    background: var(--bg-surface);
+    margin-bottom: 2rem;
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 1.25rem 1.5rem;
+}
+
+.card-header h6 {
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Table Styling */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    background-color: #f8fafc;
+    color: var(--secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.table td {
+    padding: 1rem;
+    vertical-align: middle;
+    color: var(--text-main);
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.95rem;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Badge styling refinement */
+.badge {
+    padding: 0.35em 0.8em;
+    font-weight: 600;
+    border-radius: 9999px;
+    /* Pill shape */
+    font-size: 0.75em;
+    letter-spacing: 0.02em;
+}
+
+.bg-success {
+    background-color: #dcfce7 !important;
+    color: #166534;
+}
+
+/* Subtle Green */
+.bg-warning {
+    background-color: #fef3c7 !important;
+    color: #92400e;
+}
+
+/* Subtle Amber */
+.bg-danger {
+    background-color: #fee2e2 !important;
+    color: #991b1b;
+}
+
+/* Subtle Red */
+.bg-info {
+    background-color: #cffafe !important;
+    color: #155e75;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+
+/* Mobile */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 1.5rem 1rem;
+    }
+
+
+}
+
+/* Tablet Optimizations */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    /* Adjust grid for tablets */
+}
