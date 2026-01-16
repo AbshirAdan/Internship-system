@@ -106,6 +106,8 @@ try {
                                                 <th>Student</th>
                                                 <th>Internship</th>
                                                 <th>Email</th>
+                                                <th>Resume</th>
+                                                <th>Letter</th>
                                                 <th>Date Applied</th>
                                                 <th>Status</th>
                                                 <th>Actions</th>
@@ -119,6 +121,56 @@ try {
                                                     </td>
                                                     <td><?php echo htmlspecialchars($app['internship_title']); ?></td>
                                                     <td><?php echo htmlspecialchars($app['email']); ?></td>
+                                                    <td>
+                                                        <?php if (!empty($app['resume'])): ?>
+                                                            <a href="../uploads/<?php echo htmlspecialchars($app['resume']); ?>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                                <i class="bi bi-file-earmark-text"></i> View Resume
+                                                            </a>
+                                                        <?php else: ?>
+                                                            <span class="text-muted">No Resume</span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="modal" data-bs-target="#viewLetterModal<?php echo $app['id']; ?>">
+                                                            <i class="bi bi-envelope-open"></i> View Letters
+                                                        </button>
+                                                        
+                                                        <!-- View Letter Modal -->
+                                                        <div class="modal fade" id="viewLetterModal<?php echo $app['id']; ?>" tabindex="-1" aria-hidden="true">
+                                                            <div class="modal-dialog modal-lg">
+                                                                <div class="modal-content">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Application Details - <?php echo htmlspecialchars($app['first_name'] . ' ' . $app['last_name']); ?></h5>
+                                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="mb-4">
+                                                                            <h6 class="fw-bold border-bottom pb-2">Cover Letter</h6>
+                                                                            <div class="p-3 bg-light rounded">
+                                                                                <?php echo nl2br(htmlspecialchars($app['motivation'] ?? 'No cover letter provided.')); ?>
+                                                                            </div>
+                                                                        </div>
+                                                                        
+                                                                        <div>
+                                                                            <h6 class="fw-bold border-bottom pb-2">Resume / CV</h6>
+                                                                            <div class="mt-2">
+                                                                                <?php if (!empty($app['resume'])): ?>
+                                                                                    <a href="../uploads/<?php echo htmlspecialchars($app['resume']); ?>" target="_blank" class="btn btn-primary">
+                                                                                        <i class="bi bi-file-earmark-text me-2"></i> Download/View Resume
+                                                                                    </a>
+                                                                                <?php else: ?>
+                                                                                    <p class="text-muted fst-italic">No resume uploaded.</p>
+                                                                                <?php endif; ?>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="modal-footer">
+                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
                                                     <td><?php echo date('M j, Y', strtotime($app['applied_at'])); ?></td>
                                                     <td>
                                                         <span class="badge <?php echo $app['status'] === 'pending' ? 'bg-warning' : ($app['status'] === 'accepted' ? 'bg-success' : 'bg-danger'); ?>">
