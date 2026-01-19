@@ -110,12 +110,40 @@ $internships = $stmt->fetchAll();
                                 </tr>
                             </table>
 
-                            <?php if ($company['document']): ?>
-                                <div class="mt-3">
-                                    <strong>Verification Document:</strong><br>
-                                    <a href="../uploads/documents/<?php echo htmlspecialchars($company['document']); ?>" target="_blank" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-file-earmark-pdf"></i> View Document
-                                    </a>
+                            <?php if ($company['document']): 
+                                $doc_path = $company['document'];
+                                $file_ext = strtolower(pathinfo($doc_path, PATHINFO_EXTENSION));
+                                $icon = match($file_ext) {
+                                    'pdf' => 'bi-file-earmark-pdf text-danger',
+                                    'doc', 'docx' => 'bi-file-earmark-word text-primary',
+                                    'jpg', 'jpeg', 'png' => 'bi-file-earmark-image text-success',
+                                    default => 'bi-file-earmark-check text-primary'
+                                };
+                                // Handle legacy path storage if needed
+                                $doc_url = (strpos($doc_path, '../') === 0) ? $doc_path : '../uploads/documents/' . $doc_path;
+                            ?>
+                                <div class="mt-4 p-4 border rounded-3 bg-light shadow-sm">
+                                    <h6 class="fw-bold d-flex align-items-center mb-3">
+                                        <i class="bi <?php echo $icon; ?> fs-4 me-2"></i>
+                                        Verification Document (<?php echo strtoupper($file_ext); ?>)
+                                    </h6>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a href="<?php echo htmlspecialchars($doc_url); ?>" target="_blank" class="btn btn-primary shadow-sm px-4">
+                                            <i class="bi bi-eye me-2"></i> View Full Document
+                                        </a>
+                                        <a href="<?php echo htmlspecialchars($doc_url); ?>" download class="btn btn-outline-dark shadow-sm px-4">
+                                            <i class="bi bi-download me-2"></i> Download File
+                                        </a>
+                                    </div>
+                                    <div class="mt-3 small text-muted">
+                                        <i class="bi bi-info-circle me-1"></i> File: <?php echo htmlspecialchars(basename($doc_path)); ?>
+                                    </div>
+                                </div>
+                            <?php else: ?>
+                                <div class="mt-4 p-4 border rounded-3 bg-light-subtle">
+                                    <p class="text-muted mb-0">
+                                        <i class="bi bi-exclamation-circle me-2"></i> No verification document uploaded.
+                                    </p>
                                 </div>
                             <?php endif; ?>
                         </div>

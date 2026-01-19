@@ -41,64 +41,10 @@ try {
     $error_message = "Error fetching data: " . $e->getMessage();
 }
 
-// Handle internship application
+// Application logic has been moved to apply_internship.php
 if (isset($_POST['apply'])) {
-    if (!$student_id) {
-        $error_message = 'Student profile not found.';
-    } else {
-        $motivation = trim($_POST['motivation']);
-        
-        // Handle resume upload
-        $resume_path = null;
-        if (isset($_FILES['resume']) && $_FILES['resume']['error'] == 0) {
-            $allowed_types = ['pdf', 'doc', 'docx'];
-            $file_ext = strtolower(pathinfo($_FILES['resume']['name'], PATHINFO_EXTENSION));
-            
-            if (in_array($file_ext, $allowed_types)) {
-                if ($_FILES['resume']['size'] <= 5000000) { // 5MB max
-                    $resume_path = '../uploads/resumes/' . uniqid() . '.' . $file_ext;
-                    if (!move_uploaded_file($_FILES['resume']['tmp_name'], $resume_path)) {
-                        $error_message = 'Error uploading resume.';
-                    }
-                } else {
-                    $error_message = 'Resume size exceeds 5MB limit.';
-                }
-            } else {
-                $error_message = 'Invalid resume format. Allowed: PDF, DOC, DOCX.';
-            }
-        } else {
-            $error_message = 'Please upload a resume.';
-        }
-        
-        if (empty($motivation)) {
-            $error_message = 'Please provide a motivation message.';
-        } elseif (!$resume_path) {
-            // Error already set above
-        } else {
-            try {
-                // Check if already applied
-                $stmt = $pdo->prepare("SELECT id FROM applications WHERE student_id = ? AND internship_id = ?");
-                $stmt->execute([$student_id, $internship_id]);
-                $existing_app = $stmt->fetch();
-                
-                if ($existing_app) {
-                    $error_message = 'You have already applied for this internship.';
-                } else {
-                    // Insert application
-                    $stmt = $pdo->prepare("INSERT INTO applications (student_id, internship_id, motivation, resume) VALUES (?, ?, ?, ?)");
-                    $result = $stmt->execute([$student_id, $internship_id, $motivation, substr($resume_path, 3)]); // Remove '../'
-                    
-                    if ($result) {
-                        $success_message = 'Application submitted successfully!';
-                    } else {
-                        $error_message = 'Error submitting application.';
-                    }
-                }
-            } catch(PDOException $e) {
-                $error_message = 'Error submitting application: ' . $e->getMessage();
-            }
-        }
-    }
+    header('Location: apply_internship.php?id=' . $internship_id);
+    exit();
 }
 
 // Check if student already applied
@@ -226,9 +172,9 @@ if ($student_id && $internship) {
                                             <i class="bi bi-check-circle"></i> You have already applied
                                         </div>
                                     <?php else: ?>
-                                        <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#applyModal">
-                                            <i class="bi bi-send"></i> Apply Now
-                                        </button>
+                                        <a href="apply_internship.php?id=<?php echo $internship['id']; ?>" class="btn btn-primary btn-lg w-100">
+                                            <i class="bi bi-send me-2"></i> Apply Now
+                                        </a>
                                     <?php endif; ?>
                                     
                                     <div class="mt-3">
@@ -247,39 +193,7 @@ if ($student_id && $internship) {
                         </div>
                     </div>
                     
-                    <!-- Apply Modal -->
-                    <div class="modal fade" id="applyModal" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Apply for <?php echo htmlspecialchars($internship['title']); ?></h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <form method="POST" action="" enctype="multipart/form-data">
-                                    <div class="modal-body">
-                                        <input type="hidden" name="apply" value="1">
-                                        <input type="hidden" name="internship_id" value="<?php echo $internship['id']; ?>">
-                                        
-                                        <div class="mb-3">
-                                            <label for="motivation" class="form-label">Motivation Message *</label>
-                                            <textarea class="form-control" id="motivation" name="motivation" rows="4" required></textarea>
-                                            <div class="form-text">Explain why you're interested in this internship and what makes you a good fit.</div>
-                                        </div>
-                                        
-                                        <div class="mb-3">
-                                            <label for="resume" class="form-label">Resume *</label>
-                                            <input type="file" class="form-control" id="resume" name="resume" accept=".pdf,.doc,.docx" required>
-                                            <div class="form-text">Upload your resume (PDF, DOC, DOCX - max 5MB)</div>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                        <button type="submit" class="btn btn-primary">Submit Application</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+
                     
                 <?php endif; ?>
 

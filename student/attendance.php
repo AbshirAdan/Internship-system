@@ -2,129 +2,151 @@
 require_once '../includes/auth_check.php';
 requireRole('student');
 
-// Get student's attendance records
 try {
+    // Get student ID
+    $stmt = $pdo->prepare("SELECT id FROM students WHERE user_id = ?");
+    $stmt->execute([$_SESSION['user_id']]);
+    $student = $stmt->fetch();
+    
+    if (!$student) {
+        die("Student profile not found.");
+    }
+    $student_id = $student['id'];
+
+    // Fetch all attendance records for this student
     $stmt = $pdo->prepare("
-        SELECT a.*, i.title as internship_title
+        SELECT a.*, i.title as internship_title, c.company_name
         FROM attendance a
         JOIN internships i ON a.internship_id = i.id
+        JOIN companies c ON a.company_id = c.id
         WHERE a.student_id = ?
-        ORDER BY a.date DESC
+        ORDER BY a.attendance_date DESC
     ");
-    $stmt->execute([$user_info['id']]);
-    $attendance_records = $stmt->fetchAll();
+    $stmt->execute([$student_id]);
+    $records = $stmt->fetchAll();
+
+    // Summary Calculations
+    $total_days = count($records);
+    $present_days = 0;
+    foreach ($records as $rec) {
+        if ($rec['status'] == 'present') $present_days++;
+    }
+    $absent_days = $total_days - $present_days;
+    $rate = $total_days > 0 ? ($present_days / $total_days) * 100 : 0;
+
+    // Color logic
+    $color = 'danger';
+    $label = 'High Risk';
+    if ($rate >= 75) { $color = 'success'; $label = 'Excellent'; }
+    elseif ($rate >= 60) { $color = 'warning'; $label = 'Warning'; }
+
 } catch(PDOException $e) {
-    $attendance_records = [];
+    die("Database error: " . $e->getMessage());
 }
+
+require_once '../includes/header.php';
 ?>
 
-<?php include '../includes/header.php'; ?>
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-primary fw-bold">
+            <i class="bi bi-calendar-check me-2"></i>My Attendance Tracker
+        </h2>
+    </div>
 
-                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                    <h1 class="h2">Attendance Records</h1>
-                </div>
+    <!-- Stats Summary Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <div class="text-muted small text-uppercase fw-bold mb-1">Total Logs</div>
+                <div class="fs-1 fw-bold text-dark"><?php echo $total_days; ?></div>
+                <div class="small text-muted">Days Tracked</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center border-bottom border-4 border-success">
+                <div class="text-muted small text-uppercase fw-bold mb-1">Present</div>
+                <div class="fs-1 fw-bold text-success"><?php echo $present_days; ?></div>
+                <div class="small text-muted">Days Attended</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center border-bottom border-4 border-danger">
+                <div class="text-muted small text-uppercase fw-bold mb-1">Absent</div>
+                <div class="fs-1 fw-bold text-danger"><?php echo $absent_days; ?></div>
+                <div class="small text-muted">Days Missed</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <div class="text-muted small text-uppercase fw-bold mb-1">Attendance Rate</div>
+                <div class="fs-1 fw-bold text-<?php echo $color; ?>"><?php echo number_format($rate, 0); ?>%</div>
+                <div class="badge bg-<?php echo $color; ?>-subtle text-<?php echo $color; ?> px-3 py-2 rounded-pill"><?php echo $label; ?></div>
+            </div>
+        </div>
+    </div>
 
-                <div class="card">
-                    <div class="card-body">
-                        <?php if (empty($attendance_records)): ?>
-                            <div class="text-center py-5">
-                                <i class="bi bi-calendar-check" style="font-size: 3rem; color: #ccc;"></i>
-                                <h5 class="mt-3">No attendance records found</h5>
-                                <p class="text-muted">Your attendance will be recorded by your company supervisor.</p>
-                            </div>
+    <!-- Attendance Log Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-3 border-0">
+            <h5 class="card-title text-dark fw-bold mb-0">Historical Attendance Log</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted small text-uppercase">
+                        <tr>
+                            <th class="ps-4">Date</th>
+                            <th>Status</th>
+                            <th>Remarks & Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($records)): ?>
+                            <tr>
+                                <td colspan="3" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="bi bi-calendar-x fs-1 opacity-25 d-block mb-3"></i>
+                                        Your evaluation has not been submitted yet.
+                                    </div>
+                                </td>
+                            </tr>
                         <?php else: ?>
-                            <div class="table-responsive">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>Internship</th>
-                                            <th>Date</th>
-                                            <th>Status</th>
-                                            <th>Notes</th>
-                                            <th>Recorded At</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($attendance_records as $record): ?>
-                                            <tr>
-                                                <td><?php echo htmlspecialchars($record['internship_title']); ?></td>
-                                                <td><?php echo date('M j, Y', strtotime($record['date'])); ?></td>
-                                                <td>
-                                                    <span class="badge <?php echo $record['status'] === 'present' ? 'bg-success' : ($record['status'] === 'absent' ? 'bg-danger' : 'bg-warning'); ?>">
-                                                        <?php echo ucfirst($record['status']); ?>
-                                                    </span>
-                                                </td>
-                                                <td><?php echo htmlspecialchars($record['notes'] ?: 'N/A'); ?></td>
-                                                <td><?php echo date('M j, Y g:i A', strtotime($record['created_at'])); ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
+                            <?php foreach ($records as $record): ?>
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark"><?php echo date('M d, Y', strtotime($record['attendance_date'])); ?></div>
+                                        <div class="small text-muted"><?php echo htmlspecialchars($record['company_name']); ?></div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill <?php echo $record['status'] == 'present' ? 'bg-success' : 'bg-danger'; ?> px-3 py-2">
+                                            <i class="bi <?php echo $record['status'] == 'present' ? 'bi-check-circle' : 'bi-x-circle'; ?> me-1"></i>
+                                            <?php echo ucfirst($record['status']); ?>
+                                        </span>
+                                    </td>
+                                    <td class="text-muted small">
+                                        <?php if ($record['remarks']): ?>
+                                            <i class="bi bi-chat-quote me-1"></i> <?php echo htmlspecialchars($record['remarks']); ?>
+                                        <?php else: ?>
+                                            <span class="opacity-50">No remarks provided.</span>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
                         <?php endif; ?>
-                    </div>
-                </div>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
-                <!-- Attendance Summary -->
-                <div class="card mt-4">
-                    <div class="card-header">
-                        <h5 class="card-title">Attendance Summary</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <?php
-                            $present_count = 0;
-                            $absent_count = 0;
-                            $late_count = 0;
-                            
-                            foreach ($attendance_records as $record) {
-                                if ($record['status'] === 'present') {
-                                    $present_count++;
-                                } elseif ($record['status'] === 'absent') {
-                                    $absent_count++;
-                                } elseif ($record['status'] === 'late') {
-                                    $late_count++;
-                                }
-                            }
-                            
-                            $total_days = $present_count + $absent_count + $late_count;
-                            $attendance_rate = $total_days > 0 ? round(($present_count / $total_days) * 100, 2) : 0;
-                            ?>
-                            
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h3 class="text-success"><?php echo $present_count; ?></h3>
-                                        <p class="text-success">Days Present</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h3 class="text-danger"><?php echo $absent_count; ?></h3>
-                                        <p class="text-danger">Days Absent</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h3 class="text-warning"><?php echo $late_count; ?></h3>
-                                        <p class="text-warning">Days Late</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h3><?php echo $attendance_rate; ?>%</h3>
-                                        <p>Attendance Rate</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<style>
+    .rounded-4 { border-radius: 1rem !important; }
+    .bg-success-subtle { background-color: #d1e7dd !important; color: #0f5132 !important; }
+    .bg-warning-subtle { background-color: #fff3cd !important; color: #664d03 !important; }
+    .bg-danger-subtle { background-color: #f8d7da !important; color: #842029 !important; }
+    .table td { border-bottom: 1px solid #f8f9fa; }
+</style>
 
-<?php include '../includes/footer.php'; ?>
+<?php require_once '../includes/footer.php'; ?>

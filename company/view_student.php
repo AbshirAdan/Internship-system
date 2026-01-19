@@ -132,6 +132,7 @@ $attendance = $stmt->fetchAll();
                                         <th>Status</th>
                                         <th>Date Applied</th>
                                         <th>Cover Letter</th>
+                                        <th>Resume</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -146,7 +147,7 @@ $attendance = $stmt->fetchAll();
                                             </td>
                                             <td><?php echo date('M j, Y', strtotime($app['applied_at'])); ?></td>
                                             <td>
-                                                <?php if (!empty($app['motivation'])): ?>
+                                                <?php if (!empty($app['message'])): ?>
                                                     <button type="button" class="btn btn-sm btn-link" data-bs-toggle="modal" data-bs-target="#letter<?php echo $app['id']; ?>">
                                                         View Letter
                                                     </button>
@@ -158,10 +159,26 @@ $attendance = $stmt->fetchAll();
                                                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                                 </div>
                                                                 <div class="modal-body">
-                                                                    <?php echo nl2br(htmlspecialchars($app['motivation'])); ?>
+                                                                    <?php echo nl2br(htmlspecialchars($app['message'])); ?>
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <span class="text-muted">None</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <?php if (!empty($app['resume_file'])): ?>
+                                                    <div class="btn-group">
+                                                        <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                                onclick="viewResume('view_resume.php?id=<?php echo $app['id']; ?>&modal=1', '<?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>')" 
+                                                                title="View Resume">
+                                                            <i class="bi bi-eye"></i> View
+                                                        </button>
+                                                        <a href="view_resume_file.php?id=<?php echo $app['id']; ?>" download class="btn btn-sm btn-primary" title="Download Resume">
+                                                            <i class="bi bi-download"></i>
+                                                        </a>
                                                     </div>
                                                 <?php else: ?>
                                                     <span class="text-muted">None</span>
@@ -217,5 +234,40 @@ $attendance = $stmt->fetchAll();
         </div>
     </div>
 </div>
+
+<!-- Resume Viewer Modal -->
+<div class="modal fade" id="resumeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title d-flex align-items-center">
+                    <i class="bi bi-file-earmark-person me-2"></i>
+                    Resume: <span id="resumeStudentName" class="ms-1"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" style="height: 80vh;">
+                <iframe id="resumeContent" src="" width="100%" height="100%" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewResume(url, name) {
+    document.getElementById('resumeContent').src = url;
+    document.getElementById('resumeStudentName').innerText = name;
+    new bootstrap.Modal(document.getElementById('resumeModal')).show();
+}
+
+// Clear iframe src when modal is closed
+document.getElementById('resumeModal').addEventListener('hidden.bs.modal', function () {
+    document.getElementById('resumeContent').src = '';
+});
+</script>
+
+<style>
+    .modal-xl { max-width: 90%; }
+</style>
 
 <?php include '../includes/footer.php'; ?>

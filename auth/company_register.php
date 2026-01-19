@@ -72,13 +72,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     // Handle verification document upload
                     $verification_doc = null;
                     if (isset($_FILES['verification_doc']) && $_FILES['verification_doc']['error'] == 0) {
-                        $allowed_types = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-                        $file_type = $_FILES['verification_doc']['type'];
+                        $allowed_extensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+                        $file_extension = strtolower(pathinfo($_FILES['verification_doc']['name'], PATHINFO_EXTENSION));
                         
-                        if (in_array($file_type, $allowed_types)) {
-                            $file_extension = strtolower(pathinfo($_FILES['verification_doc']['name'], PATHINFO_EXTENSION));
+                        if (in_array($file_extension, $allowed_extensions)) {
                             $new_filename = 'verification_' . time() . '_' . uniqid() . '.' . $file_extension;
-                            $target_path = $upload_dir . $new_filename;
+                            $doc_upload_dir = __DIR__ . '/../uploads/documents/';
+                            if (!file_exists($doc_upload_dir)) {
+                                mkdir($doc_upload_dir, 0755, true);
+                            }
+                            $target_path = $doc_upload_dir . $new_filename;
                             
                             if (move_uploaded_file($_FILES['verification_doc']['tmp_name'], $target_path)) {
                                 $verification_doc = $new_filename;
@@ -86,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 $error_message = 'Error uploading verification document.';
                             }
                         } else {
-                            $error_message = 'Invalid document format. Please upload PDF or DOC files.';
+                            $error_message = 'Invalid document format. Please upload PDF, DOC, or image files.';
                         }
                     }
                     
@@ -99,17 +102,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         
                         try {
                             // Insert user
-                            $stmt = $conn->prepare("INSERT INTO users (email, password, role) VALUES (?, ?, 'company')");
+                            $stmt = $conn->prepare("INSERT INTO users (email, password, role, is_approved) VALUES (?, ?, 'company', 0)");
                             $stmt->bind_param("ss", $email, $hashed_password);
                             $stmt->execute();
                             $user_id = $conn->insert_id;
                             
-                            // Set approval status
-                            $is_approved = 1; // Auto-approve new companies
-                            
                             // Insert company profile
-                            $stmt = $conn->prepare("INSERT INTO companies (user_id, company_name, contact_person, phone, address, description, is_approved) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                            $stmt->bind_param("isssssi", $user_id, $company_name, $job_role, $phone, $location, $industry, $is_approved);
+                            $stmt = $conn->prepare("INSERT INTO companies (user_id, company_name, industry, location, years_active, description, document, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')");
+                            $stmt->bind_param("isssiss", $user_id, $company_name, $industry, $location, $years_active, $job_role, $verification_doc);
                             $stmt->execute();
                             
                             // Commit transaction

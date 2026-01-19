@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS internships (
     start_date DATE,
     end_date DATE,
     application_deadline DATE,
-    status ENUM('active', 'inactive', 'filled', 'completed', 'cancelled') DEFAULT 'active',
+    status ENUM('active', 'inactive', 'filled', 'failed', 'completed', 'cancelled') DEFAULT 'active',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
 );

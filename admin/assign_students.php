@@ -11,7 +11,7 @@ try {
         SELECT 
             a.id as application_id,
             a.status as application_status,
-            a.motivation,
+            a.message,
             a.applied_at,
             s.first_name,
             s.last_name,

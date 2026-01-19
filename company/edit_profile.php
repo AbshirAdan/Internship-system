@@ -26,14 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $file_name = $_FILES['document']['name'];
         $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
         
-        if (in_array($file_ext, ['pdf', 'jpg', 'jpeg', 'png'])) {
-            $document = '../uploads/documents/' . uniqid() . '.' . $file_ext;
-            if (!move_uploaded_file($file_tmp, $document)) {
-                $document = $user_info['document']; // Keep existing document
+        if (in_array($file_ext, ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'])) {
+            $new_filename = uniqid() . '.' . $file_ext;
+            $upload_path = '../uploads/documents/' . $new_filename;
+            if (move_uploaded_file($file_tmp, $upload_path)) {
+                $document = $new_filename; // Store only filename
+            } else {
                 $error_message = 'Error uploading document.';
             }
         } else {
-            $error_message = 'Invalid file type. Only PDF, JPG, JPEG, and PNG files are allowed.';
+            $error_message = 'Invalid file type. Only PDF, DOC/DOCX, and image files are allowed.';
         }
     }
     
@@ -41,8 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $error_message = 'Company name is required.';
     } else {
         try {
-            $stmt = $pdo->prepare("UPDATE companies SET company_name = ?, industry = ?, location = ?, years_active = ?, phone = ?, description = ?, document = ? WHERE user_id = ?");
-            $result = $stmt->execute([$company_name, $industry, $location, $years_active, $phone, $description, $document, $user_id]);
+            $stmt = $pdo->prepare("UPDATE companies SET company_name = ?, industry = ?, location = ?, years_active = ?, description = ?, document = ? WHERE user_id = ?");
+            $result = $stmt->execute([$company_name, $industry, $location, $years_active, $description, $document, $user_id]);
             
             if ($result) {
                 $success_message = 'Company profile updated successfully!';
@@ -146,8 +148,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                     
                                     <div class="mb-3">
                                         <label for="document" class="form-label">Verification Document</label>
-                                        <input type="file" class="form-control" id="document" name="document" accept=".pdf,.jpg,.jpeg,.png">
-                                        <div class="form-text">Upload business license, certificate, or other verification document</div>
+                                        <input type="file" class="form-control" id="document" name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                        <div class="form-text">Upload business license, certificate, or other verification document (PDF, DOC/DOCX, or Images)</div>
                                     </div>
                                     
                                     <div class="d-grid">
@@ -174,11 +176,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             <div class="card-body text-center">
                                 <?php if (!empty($user_info['document'])): ?>
                                     <div class="mb-3">
-                                        <i class="bi bi-file-earmark-pdf display-4 text-danger"></i>
-                                        <p class="mt-2">Current Document</p>
+                                        <?php 
+                                        $doc_path = $user_info['document'];
+                                        $file_ext = strtolower(pathinfo($doc_path, PATHINFO_EXTENSION));
+                                        $icon = in_array($file_ext, ['doc', 'docx']) ? 'bi-file-earmark-word text-primary' : 'bi-file-earmark-pdf text-danger';
+                                        
+                                        // Handle legacy path storage if needed
+                                        $doc_url = (strpos($doc_path, '../') === 0) ? $doc_path : '../uploads/documents/' . $doc_path;
+                                        ?>
+                                        <i class="bi <?php echo $icon; ?> display-4"></i>
+                                        <p class="mt-2">Current Document (<?php echo strtoupper($file_ext); ?>)</p>
                                     </div>
-                                    <a href="<?php echo htmlspecialchars($user_info['document']); ?>" target="_blank" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-download"></i> Download
+                                    <a href="<?php echo htmlspecialchars($doc_url); ?>" target="_blank" class="btn btn-sm btn-outline-primary shadow-sm">
+                                        <i class="bi bi-eye"></i> View / Download
                                     </a>
                                 <?php else: ?>
                                     <div class="mb-3">

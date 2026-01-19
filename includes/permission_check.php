@@ -132,4 +132,21 @@ function logAction($action, $details = null) {
         logAuditTrail($pdo, $user_info['id'], $action, $details);
     }
 }
+
+/**
+ * Log audit trail for security purposes
+ */
+function logAuditTrail($pdo, $user_id, $action, $details = null) {
+    try {
+        // Check if audit_trail table exists
+        $stmt = $pdo->query("SHOW TABLES LIKE 'audit_trail'");
+        if ($stmt->rowCount() > 0) {
+            $stmt = $pdo->prepare("INSERT INTO audit_trail (user_id, action, details, ip_address, created_at) VALUES (?, ?, ?, ?, NOW())");
+            $stmt->execute([$user_id, $action, $details, $_SERVER['REMOTE_ADDR'] ?? '']);
+        }
+    } catch (Exception $e) {
+        // Silently fail if audit logging fails
+        error_log("Audit logging failed: " . $e->getMessage());
+    }
+}
 ?>

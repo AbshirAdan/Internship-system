@@ -1,6 +1,6 @@
 <?php
 require_once 'includes/auth_check.php';
-require_once 'includes/notifications.php';
+
 
 // Determine the correct notifications page based on role
 switch ($role) {

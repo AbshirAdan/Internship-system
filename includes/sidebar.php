@@ -41,6 +41,17 @@
                         <i class="bi bi-people-fill"></i> <span>Assign Students</span>
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="attendance.php">
+                        <i class="bi bi-calendar-check"></i> <span>Attendance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="progress_reports.php">
+                        <i class="bi bi-file-earmark-bar-graph"></i> <span>Reports</span>
+                    </a>
+                </li>
             <?php elseif ($role === 'student'): ?>
                 <li class="nav-item">
                     <a class="nav-link" href="dashboard.php">
@@ -53,22 +64,23 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="my_applications.php">
+                        <i class="bi bi-journal-check"></i> <span>My Applications</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="profile.php">
                         <i class="bi bi-person"></i> <span>My Profile</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="evaluations.php">
-                        <i class="bi bi-clipboard-check"></i> <span>My Evaluations</span>
-                    </a>
-                </li>
+
                 <li class="nav-item">
                     <a class="nav-link" href="attendance.php">
                         <i class="bi bi-calendar-check"></i> <span>Attendance</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="reports.php">
+                    <a class="nav-link" href="progress_reports.php">
                         <i class="bi bi-file-text"></i> <span>Reports</span>
                     </a>
                 </li>
@@ -93,9 +105,15 @@
                         <i class="bi bi-building"></i> <span>Company Profile</span>
                     </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link" href="evaluation.php">
-                        <i class="bi bi-clipboard-check"></i> <span>Evaluation</span>
+                    <a class="nav-link" href="attendance.php">
+                        <i class="bi bi-calendar-check"></i> <span>Attendance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="progress_reports.php">
+                        <i class="bi bi-bar-chart-line"></i> <span>Progress Reports</span>
                     </a>
                 </li>
             <?php endif; ?>

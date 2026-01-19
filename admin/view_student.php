@@ -42,7 +42,7 @@ $stmt = $pdo->prepare("
     FROM attendance a
     JOIN internships i ON a.internship_id = i.id
     WHERE a.student_id = ?
-    ORDER BY a.date DESC
+    ORDER BY a.attendance_date DESC
 ");
 $stmt->execute([$student_id]);
 $attendance = $stmt->fetchAll();
@@ -162,13 +162,13 @@ $attendance = $stmt->fetchAll();
                                         <?php foreach ($attendance as $record): ?>
                                             <tr>
                                                 <td><?php echo htmlspecialchars($record['internship_title']); ?></td>
-                                                <td><?php echo date('M j, Y', strtotime($record['date'])); ?></td>
+                                                <td><?php echo date('M j, Y', strtotime($record['attendance_date'])); ?></td>
                                                 <td>
                                                     <span class="badge <?php echo $record['status'] === 'present' ? 'bg-success' : ($record['status'] === 'absent' ? 'bg-danger' : 'bg-warning'); ?>">
                                                         <?php echo ucfirst($record['status']); ?>
                                                     </span>
                                                 </td>
-                                                <td><?php echo htmlspecialchars($record['notes'] ?: 'N/A'); ?></td>
+                                                <td><?php echo htmlspecialchars($record['remarks'] ?? $record['notes'] ?? 'N/A'); ?></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>

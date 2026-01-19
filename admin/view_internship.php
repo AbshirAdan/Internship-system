@@ -87,7 +87,30 @@ if (!$internship) {
                                     </div>
                                     <div class="col-md-6">
                                         <h6>Status</h6>
-                                        <span class="badge <?php echo $internship['status'] === 'active' ? 'bg-success' : ($internship['status'] === 'filled' ? 'bg-warning' : ($internship['status'] === 'completed' ? 'bg-secondary' : 'bg-danger')); ?>">
+                                        <?php
+                                        $badge_class = 'bg-secondary';
+                                        switch($internship['status']) {
+                                            case 'active':
+                                                $badge_class = 'bg-success';
+                                                break;
+                                            case 'filled':
+                                                $badge_class = 'bg-warning';
+                                                break;
+                                            case 'completed':
+                                                $badge_class = 'bg-info';
+                                                break;
+                                            case 'failed':
+                                                $badge_class = 'bg-danger';
+                                                break;
+                                            case 'cancelled':
+                                                $badge_class = 'bg-dark';
+                                                break;
+                                            case 'inactive':
+                                                $badge_class = 'bg-secondary';
+                                                break;
+                                        }
+                                        ?>
+                                        <span class="badge <?php echo $badge_class; ?>">
                                             <?php echo ucfirst($internship['status']); ?>
                                         </span>
                                     </div>

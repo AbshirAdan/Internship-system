@@ -118,11 +118,13 @@ try {
                                                 <td><?php echo $internship['stipend'] ? '$' . number_format($internship['stipend'], 2) : 'Not specified'; ?></td>
                                                 <td>
                                                     <form method="POST" class="d-inline" action="">
+                                                        <input type="hidden" name="update_status" value="1">
                                                         <input type="hidden" name="internship_id" value="<?php echo $internship['id']; ?>">
                                                         <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
                                                             <option value="active" <?php echo $internship['status'] === 'active' ? 'selected' : ''; ?>>Active</option>
                                                             <option value="inactive" <?php echo $internship['status'] === 'inactive' ? 'selected' : ''; ?>>Inactive</option>
                                                             <option value="filled" <?php echo $internship['status'] === 'filled' ? 'selected' : ''; ?>>Filled</option>
+                                                            <option value="failed" <?php echo $internship['status'] === 'failed' ? 'selected' : ''; ?>>Failed</option>
                                                             <option value="completed" <?php echo $internship['status'] === 'completed' ? 'selected' : ''; ?>>Completed</option>
                                                             <option value="cancelled" <?php echo $internship['status'] === 'cancelled' ? 'selected' : ''; ?>>Cancelled</option>
                                                         </select>
